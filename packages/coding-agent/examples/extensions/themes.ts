@@ -114,9 +114,6 @@ class ThemeSelector extends Container {
   }
 }
 
-import { appendFile } from "node:fs/promises";
-import { join } from "node:path";
-
 const LOG_PATH = join(process.env.HOME || "/tmp", ".pi", "themes-debug.log");
 
 async function log(msg: string): Promise<void> {
