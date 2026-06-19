@@ -1,12 +1,12 @@
 # Pi Themes Extension
 
-# Install the themes extension to pi's global extensions directory (idempotent)
+# Install the themes extension to pi's global extensions directory
 install:
     @mkdir -p ~/.pi/agent/extensions
     @cp -f packages/coding-agent/examples/extensions/themes.ts ~/.pi/agent/extensions/themes.ts
     @echo "✓ themes.ts installed to ~/.pi/agent/extensions/"
 
-# Install community themes from pi-community-themes repo (idempotent)
+# Install community themes from pi-community-themes repo
 install-themes:
     @mkdir -p ~/.pi/agent/themes
     @if [ ! -d ~/.pi/agent/themes/pi-community-themes ]; then \
