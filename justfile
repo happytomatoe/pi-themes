@@ -9,10 +9,10 @@ install:
 # Install community themes from pi-community-themes repo
 install-themes:
     @mkdir -p ~/.pi/agent/themes
-    @if [ ! -d ~/.pi/agent/themes/pi-community-themes ]; then \
-        git clone --depth 1 https://github.com/hasit/pi-community-themes.git ~/.pi/agent/themes/pi-community-themes; \
+    @if [ -d ~/.pi/agent/themes/pi-community-themes ]; then \
+        git -C ~/.pi/agent/themes/pi-community-themes fetch --quiet && git -C ~/.pi/agent/themes/pi-community-themes reset --hard origin/main --quiet; \
     else \
-        git -C ~/.pi/agent/themes/pi-community-themes pull --quiet; \
+        git clone --depth 1 https://github.com/hasit/pi-community-themes.git ~/.pi/agent/themes/pi-community-themes; \
     fi
     @cp -f ~/.pi/agent/themes/pi-community-themes/themes/*.json ~/.pi/agent/themes/
     @echo "✓ $(ls ~/.pi/agent/themes/*.json 2>/dev/null | wc -l | tr -d ' ') themes installed to ~/.pi/agent/themes/"
