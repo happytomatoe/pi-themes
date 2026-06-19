@@ -17,15 +17,10 @@ install-themes:
     @cp -f ~/.pi/agent/themes/pi-community-themes/themes/*.json ~/.pi/agent/themes/
     @echo "✓ $(ls ~/.pi/agent/themes/*.json 2>/dev/null | wc -l | tr -d ' ') themes installed to ~/.pi/agent/themes/"
 
-# Remove everything (extension + themes)
+# Remove the themes extension
 uninstall:
     @rm -f ~/.pi/agent/extensions/themes.ts
     @echo "✓ Removed themes.ts from ~/.pi/agent/extensions/"
-
-# Uninstall the themes extension
-uninstall:
-    rm -f ~/.pi/agent/extensions/themes.ts
-    echo "✓ Removed themes.ts from ~/.pi/agent/extensions/"
 
 # Run pi with the extension directly (for testing)
 # Removes installed copy first to avoid duplicate commands
