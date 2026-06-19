@@ -12,7 +12,9 @@ uninstall:
     echo "✓ Removed themes.ts from ~/.pi/agent/extensions/"
 
 # Run pi with the extension directly (for testing)
+# Removes installed copy first to avoid duplicate commands
 test:
+    rm -f ~/.pi/agent/extensions/themes.ts
     pi -e packages/coding-agent/examples/extensions/themes.ts
 
 # List installed extensions
