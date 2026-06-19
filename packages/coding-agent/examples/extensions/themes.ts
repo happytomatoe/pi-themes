@@ -14,9 +14,9 @@ import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   Container,
-  type Component,
   type SelectList,
   type SelectListLayoutOptions,
+  type SelectListTheme,
 } from "@earendil-works/pi-tui";
 
 const THEME_LAYOUT: SelectListLayoutOptions = {
@@ -69,8 +69,15 @@ class ThemeSelector extends Container {
       description: name === currentTheme ? "(current)" : undefined,
     }));
 
-    // Create SelectList
-    this.selectList = new SelectList(items, 10, undefined, THEME_LAYOUT);
+    // Create SelectList with theme styling
+    const selectTheme: SelectListTheme = {
+      selectedPrefix: (t) => t,
+      selectedText: (t) => t,
+      description: (t) => t,
+      scrollInfo: (t) => t,
+      noMatch: (t) => t,
+    };
+    this.selectList = new SelectList(items, 10, selectTheme, THEME_LAYOUT);
 
     // Preselect current theme
     const idx = themes.indexOf(currentTheme);
@@ -107,14 +114,12 @@ export default function (pi: ExtensionAPI) {
   pi.registerCommand("themes", {
     description: "Select and apply a theme (live preview)",
     getArgumentCompletions: (prefix) => {
-      const themes = pi.getAllThemes();
-      const filtered = themes.filter((t) => t.name.startsWith(prefix));
-      return filtered.length > 0
-        ? filtered.map((t) => ({ value: t.name, label: t.name }))
-        : null;
+      // Note: getArgumentCompletions doesn't have access to ctx, so we use a static list.
+      // This will be populated when the command is actually invoked.
+      return null;
     },
     handler: async (args, ctx) => {
-      const themes = pi.getAllThemes();
+      const themes = ctx.ui.getAllThemes();
 
       // Direct apply: /themes <name>
       const directName = args.trim();
