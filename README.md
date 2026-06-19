@@ -2,7 +2,14 @@
 
 A [pi](https://pi.dev) extension for live-preview theme selection.
 
-![screenshot](screenshot.png)
+```
+→ dark                  (current)
+  dracula
+  gruvbox-dark-hard
+  gruvbox-dark-medium
+  gruvbox-dark-soft
+  (5/18)
+```
 
 ## Install
 
