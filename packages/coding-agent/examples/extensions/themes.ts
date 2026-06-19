@@ -14,7 +14,7 @@ import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   Container,
-  type SelectList,
+  SelectList,
   type SelectListLayoutOptions,
   type SelectListTheme,
 } from "@earendil-works/pi-tui";
