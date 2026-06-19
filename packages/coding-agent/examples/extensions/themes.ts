@@ -9,7 +9,7 @@
  *   Or copy to ~/.pi/agent/extensions/ for auto-discovery
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
@@ -114,8 +114,14 @@ class ThemeSelector extends Container {
   }
 }
 
-function log(msg: string): void {
-  console.error(`[themes] ${msg}`);
+import { appendFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const LOG_PATH = join(process.env.HOME || "/tmp", ".pi", "themes-debug.log");
+
+async function log(msg: string): Promise<void> {
+  const line = `[${new Date().toISOString()}] ${msg}\n`;
+  await appendFile(LOG_PATH, line).catch(() => {});
 }
 
 export default function (pi: ExtensionAPI) {
