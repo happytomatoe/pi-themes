@@ -85,20 +85,24 @@ class ThemeSelector extends Container {
 
     // Live preview on arrow key navigation
     this.selectList.onSelectionChange = (item) => {
+      log(`SelectList.onSelectionChange: "${item.value}"`);
       onPreview(item.value);
     };
 
     // Confirm selection
     this.selectList.onSelect = (item) => {
+      log(`SelectList.onSelect: "${item.value}"`);
       onSelect(item.value);
     };
 
     // Cancel — restore original
     this.selectList.onCancel = () => {
+      log("SelectList.onCancel called");
       onCancel();
     };
 
     this.addChild(this.selectList);
+    log(`ThemeSelector created with ${themes.length} themes, current: "${currentTheme}"`);
   }
 
   getSelectList(): SelectList {
@@ -110,16 +114,23 @@ class ThemeSelector extends Container {
   }
 }
 
+function log(msg: string): void {
+  console.error(`[themes] ${msg}`);
+}
+
 export default function (pi: ExtensionAPI) {
+  log("Extension loaded");
+
   pi.registerCommand("themes", {
     description: "Select and apply a theme (live preview)",
     getArgumentCompletions: (prefix) => {
-      // Note: getArgumentCompletions doesn't have access to ctx, so we use a static list.
-      // This will be populated when the command is actually invoked.
+      log(`getArgumentCompletions called with prefix: "${prefix}"`);
       return null;
     },
     handler: async (args, ctx) => {
+      log(`handler invoked with args: "${args}"`);
       const themes = ctx.ui.getAllThemes();
+      log(`found ${themes.length} themes: ${themes.map(t => t.name).join(", ")}`);
 
       // Direct apply: /themes <name>
       const directName = args.trim();
@@ -143,32 +154,48 @@ export default function (pi: ExtensionAPI) {
 
       // Open custom selector with live preview
       const currentTheme = ((await readSettings()).theme as string) || "dark";
+      log(`current theme from settings: "${currentTheme}"`);
       const themeNames = themes.map((t) => t.name);
+      log(`opening custom selector with ${themeNames.length} themes`);
 
       const selected = await ctx.ui.custom<string>((tui, _theme, _keybindings, done) => {
+        log("custom factory called, creating ThemeSelector");
         const selector = new ThemeSelector(
           themeNames,
           currentTheme,
           // onPreview: arrow keys change selection
           (name) => {
+            log(`onPreview called: "${name}"`);
             ctx.ui.setTheme(name);
           },
           // onSelect: Enter pressed
           (name) => {
+            log(`onSelect called: "${name}"`);
             done(name);
           },
           // onCancel: Escape pressed
           () => {
-            // Restore original theme
+            log("onCancel called, restoring original theme");
             ctx.ui.setTheme(currentTheme);
             done(undefined as unknown as string);
           },
         );
-        return selector;
+        // Return object that explicitly wires handleInput to SelectList
+        return {
+          render: (w) => selector.render(w),
+          invalidate: () => selector.invalidate(),
+          handleInput: (data) => {
+            log(`handleInput forwarding to SelectList: ${JSON.stringify(data)}`);
+            selector.getSelectList().handleInput(data);
+          },
+        };
       });
+
+      log(`custom selector returned: ${selected === undefined ? "undefined (cancelled)" : `"${selected}"`}`);
 
       // If user selected (not cancelled)
       if (selected) {
+        log(`applying theme: "${selected}"`);
         const result = ctx.ui.setTheme(selected);
         if (result.success) {
           const settings = await readSettings();
